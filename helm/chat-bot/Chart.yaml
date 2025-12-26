@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chat-bot-app
+description: Production-grade ai  application
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

@@ -1,0 +1,59 @@
+replicaCount: 2
+
+image:
+  repository: 132203050676.dkr.ecr.ap-southeast-1.amazonaws.com/chat-bot-app
+  tag: "1.0.1"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+config:
+  PORT: "3000"
+
+
+serviceAccount:
+  create: true
+  name: chat-bot-sa
+  roleArn: arn:aws:iam::132203050676:role/eks-secrets-role
+
+tolerations:
+  - key: backend
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+ingress:
+  enabled: true
+  className: alb
+  host: api.yogeshramadoss.cloud
+
+  annotations:
+    kubernetes.io/ingress.class: alb
+
+    # ALB configuration
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+
+    # Health check
+    alb.ingress.kubernetes.io/healthcheck-path: /v1/health
+
+    # HTTPS + HTTP
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+
+    # ACM certificate
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-1:132203050676:certificate/b1484055-10ea-4dd0-8e3b-ab2bd0b412c3
+
+    # Redirect HTTP → HTTPS
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+
